@@ -11,3 +11,14 @@ export interface SavedLocation {
   status: Status;
   error?: string;
 }
+
+export interface CurrentWeather {
+  temperature: number;
+  weatherCode: number;
+}
+
+export type SearchState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; weather: CurrentWeather }
+  | { status: 'error'; message: string };

@@ -15,3 +15,29 @@
 - **Decision & justification:** Custom hook — "It will be easier to test and the structure won't get noticeably more complicated."
 - **Concepts explained:** Custom hooks for separation of concerns and isolated testability.
 - **TODO:** Implement `useLocalStorage` and wire it into the saved-locations state.
+
+## 2026-12-14 — Feature 3: data-fetch trigger and effect cleanup
+
+- **Did:** Decided how the search fetch is triggered and how stale requests are cancelled, before implementing Feature 3.
+- **Options considered:** Trigger — (A) submit updates a search-request state and `useEffect` performs the fetch, vs (B) the submit handler fetches directly. Cleanup — (A) `AbortController`, (B) ignore-flag, (C) no cleanup. Criteria/questions posed: rapid second submit overwriting, setState after unmount, compliance with Feature 6 (`useEffect` drives weather requests), distinguishing network error / HTTP error / abort while keeping the console clean, and testability without a real network. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Trigger **A** — "useEffect is responsible for side effects; the handler should not make network requests directly because they may be needed elsewhere and duplicating code is worse." Cleanup **A** (`AbortController`) — "AbortController allows cancelling the network request immediately when the user submits a new search, and it provides a dedicated AbortError."
+- **Concepts explained:** Cleanup runs when a new effect request starts, so an aborted stale request cannot overwrite the newer result; `fetch` resolves (not rejects) on HTTP 4xx/5xx, so `response.ok` must be checked explicitly; a network/HTTP failure becomes a human-readable UI error state (console stays clean), while `AbortError` from a cancelled request is a distinct case that must not surface as a user-facing error; tests mock the global `fetch` with a controllable fake instead of using the real network.
+- **Skills used:** /options, /explain
+- **TODO:** Implement Feature 3 in small steps: search-request state in `App`, effect-driven fetch with loading/error UI. Test strategy for the fetch is still to be decided in detail (Feature 8).
+
+## 2026-12-14 — Current-search state representation
+
+- **Did:** Chose how the current (not yet saved) search result is modelled: loading / success / error phases.
+- **Options considered:** (A) separate `useState`s for status, data and error vs (B) a single discriminated-union state. Criteria posed: invalid combinations (loading + stale error), number of setter calls per transition, render branching, and testability of UI states. Reading: `docs/hooks.md` → Basic Hooks (`useState`); `weather`/`status` shape in `src/types.ts`.
+- **Decision & justification:** **B, discriminated union** — "A discriminated union is simpler because fewer states need to be covered in tests"; invalid combinations such as loading together with a stale error should not be representable.
+- **Concepts explained:** A discriminated union makes impossible states unrepresentable; multiple setters in one event/effect are batched into a single render in React 18+.
+- **TODO:** Add the union type and state to `App` with placeholder rendering; wire it up in the fetch effect next.
+
+## 2026-12-14 — Encapsulate search logic into a custom hook
+
+- **Did:** Decided to extract the entire search lifecycle (request state, search state, effect with fetch, abort handling) into a custom hook `useWeatherSearch` to keep `App` under the line limit and make the logic reusable and testable in isolation.
+- **Options considered:** (1) Custom hook `useWeatherSearch` returning `{ searchState, handleSearch }`, (2) separate presentational component `WeatherDisplay`, (3) compress code inline. Criteria: reusability, isolated testability of the fetch logic, separation of concerns, and compliance with the linter's max-lines-per-function rule. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** **Custom hook** — "The hook owns the single responsibility of managing a weather search, keeping the component thin and the logic testable without rendering."
+- **Concepts explained:** Custom hooks share stateful logic across components; they can be unit-tested by rendering a test harness component that calls the hook.
+- **Skills used:** /options
+- **TODO:** Implement `useWeatherSearch` hook, move API calls and effect there, simplify `App` to use the hook.
