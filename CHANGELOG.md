@@ -42,7 +42,21 @@
 - **Skills used:** /options
 - **TODO:** Implement `useWeatherSearch` hook, move API calls and effect there, simplify `App` to use the hook.
 
-## 2026-12-14 — Feature 4: saved-locations reducer implementation
+## 2026-12-14 — Feature 4: wiring useReducer into App via useSavedLocations hook
+
+- **Did:** Wired `savedLocationsReducer` into `App` via a custom `useSavedLocations` hook that encapsulates `useReducer` + `useLocalStorage` persistence. Created `SavedLocations` UI list with Save/Remove/Refetch buttons. Added `useLocationRefetch` hook for per-item fetch via `useEffect`. Extended `useWeatherSearch` to return `lastSearchData` for saving full `SavedLocation`.
+- **Options considered:** (1) Inline `useReducer` + `useLocalStorage` directly in `App` vs (2) extracted `useSavedLocations` hook. Per-item refetch: (A) status-driven `useEffect` watching `status === 'loading'` vs (B) separate `isRefetching` flag. `lastSearchData`: (A) returned from `useWeatherSearch` vs (B) passed via callback from `SearchBar`.
+- **Decision & justification:** `useSavedLocations` hook — "allows not overloading App with collection management logic, keeps reducer in a separate file for independent testing, and the hook itself can be tested separately via RTL." Status-driven refetch — "`status` already describes the request lifecycle, so a separate `isRefetching` flag would duplicate state and risk inconsistency; cleanup cancels stale requests." `lastSearchData` returned from `useWeatherSearch` — "the search result is needed not only for display but for saving; passing via callback from SearchBar would mix form responsibility with data logic, keeping SearchBar independent of API."
+- **Concepts explained:** Custom hooks for separation of concerns and isolated testability; pure reducer functions; discriminated union status; status-driven effects vs separate flags; AbortController cleanup in effects.
+- **TODO:** Add unit tests for reducer, hooks, and components (Feature 8). Implement Error Boundary (Feature 7).
+
+## 2026-12-14 — Feature 5: useLocalStorage hook implementation
+
+- **Did:** Implemented `useLocalStorage<T>` custom hook with lazy initialization, error handling, and functional updates.
+- **Options considered:** (1) Custom hook with lazy init + try/catch + functional updates vs (2) inline `useState` + `useEffect` in component.
+- **Decision & justification:** Custom hook — "lazy initialization + try/catch + functional updates; `typeof window !== 'undefined'` guards against SSR (not strictly needed in Vite SPA but safe); `try/catch` needed because storage read and `JSON.parse` can fail; functional update (`setValue(prev => ...)`) is convenient because the new value is calculated from the actual previous state."
+- **Concepts explained:** Lazy state initialization in `useState`; SSR safety checks; JSON.parse error handling; functional state updates.
+- **TODO:** Add unit tests for `useLocalStorage` hook (Feature 8).
 
 - **Did:** Implemented `savedLocationsReducer` in `src/reducers/savedLocations.ts` with all five actions per the transition table: `ADD_LOCATION`, `REMOVE_LOCATION`, `REFETCH_START`, `REFETCH_SUCCESS`, `REFETCH_ERROR`.
 - **Options considered:** Each case implemented as a pure helper function (to satisfy max-lines-per-function rule), returning the same state reference on duplicate/unknown id, no mutations, explicit discriminated status transitions. Reading: `docs/hooks.md` → Advanced Hooks (`useReducer`).
