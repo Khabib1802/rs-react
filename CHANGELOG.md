@@ -41,3 +41,12 @@
 - **Concepts explained:** Custom hooks share stateful logic across components; they can be unit-tested by rendering a test harness component that calls the hook.
 - **Skills used:** /options
 - **TODO:** Implement `useWeatherSearch` hook, move API calls and effect there, simplify `App` to use the hook.
+
+## 2026-12-14 — Feature 4: saved-locations reducer implementation
+
+- **Did:** Implemented `savedLocationsReducer` in `src/reducers/savedLocations.ts` with all five actions per the transition table: `ADD_LOCATION`, `REMOVE_LOCATION`, `REFETCH_START`, `REFETCH_SUCCESS`, `REFETCH_ERROR`.
+- **Options considered:** Each case implemented as a pure helper function (to satisfy max-lines-per-function rule), returning the same state reference on duplicate/unknown id, no mutations, explicit discriminated status transitions. Reading: `docs/hooks.md` → Advanced Hooks (`useReducer`).
+- **Decision & justification:** Student implemented all cases following the agreed transition table; duplicate on ADD compared by latitude+longitude+units returns same state; unknown id in REMOVE/REFETCH returns previous state reference; weather in REFETCH_SUCCESS uses `SavedLocation['weather']` shape (`{tempC, code, fetchedAt}`).
+- **Concepts explained:** Pure reducer functions for testability; exhaustive switch with `never` for type safety; helper extraction for linter compliance.
+- **Skills used:** /explain
+- **TODO:** Wire reducer into `useReducer` hook in App; build SavedLocations UI list; integrate Save button (needs search hook to provide full SavedLocation); per-item refetch effects; `useLocalStorage` persistence.
