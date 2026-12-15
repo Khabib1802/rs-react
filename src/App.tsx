@@ -1,8 +1,8 @@
-import { SearchBar } from "./components/SearchBar";
-import { SavedLocations } from "./components/SavedLocations";
-import { useWeatherSearch } from "./hooks/useWeatherSearch";
-import { useSavedLocations } from "./hooks/useSavedLocations";
-import type { SavedLocation } from "./types";
+import { SearchBar } from './components/SearchBar';
+import { SavedLocations } from './components/SavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import type { SavedLocation } from './types';
 
 const generateId = () => {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -13,20 +13,19 @@ const CurrentSearch = ({
   lastSearchData,
   onSave,
 }: {
-  searchState: ReturnType<typeof useWeatherSearch>["searchState"];
-  lastSearchData: ReturnType<typeof useWeatherSearch>["lastSearchData"];
+  searchState: ReturnType<typeof useWeatherSearch>['searchState'];
+  lastSearchData: ReturnType<typeof useWeatherSearch>['lastSearchData'];
   onSave: () => void;
 }) => {
-  if (searchState.status === "loading") return <p>Loading…</p>;
-  if (searchState.status === "error")
-    return <p style={{ color: "red" }}>{searchState.message}</p>;
-  if (searchState.status === "success" && lastSearchData) {
+  if (searchState.status === 'loading') return <p>Loading…</p>;
+  if (searchState.status === 'error') return <p style={{ color: 'red' }}>{searchState.message}</p>;
+  if (searchState.status === 'success' && lastSearchData) {
     return (
       <div>
-        <p>City: {lastSearchData.geocoding.name || "—"}</p>
+        <p>City: {lastSearchData.geocoding.name || '—'}</p>
         <p>
           Temperature: {searchState.weather.temperature}°
-          {lastSearchData.units === "metric" ? "C" : "F"}
+          {lastSearchData.units === 'metric' ? 'C' : 'F'}
         </p>
         <p>Weather code: {searchState.weather.weatherCode}</p>
         <button onClick={onSave}>Save</button>
@@ -41,7 +40,7 @@ export const App = () => {
   const [locations, dispatch] = useSavedLocations();
 
   const handleSave = () => {
-    if (searchState.status !== "success" || !lastSearchData) return;
+    if (searchState.status !== 'success' || !lastSearchData) return;
 
     const { city, units, geocoding } = lastSearchData;
     const newLocation: SavedLocation = {
@@ -50,9 +49,9 @@ export const App = () => {
       latitude: geocoding.latitude,
       longitude: geocoding.longitude,
       units,
-      status: "idle",
+      status: 'idle',
     };
-    dispatch({ type: "ADD_LOCATION", location: newLocation });
+    dispatch({ type: 'ADD_LOCATION', location: newLocation });
   };
 
   return (
@@ -63,7 +62,7 @@ export const App = () => {
 
       <h1>Weather Dashboard</h1>
 
-      <section style={{ marginBottom: "2rem" }}>
+      <section style={{ marginBottom: '2rem' }}>
         <h2>Current search</h2>
         <CurrentSearch
           searchState={searchState}

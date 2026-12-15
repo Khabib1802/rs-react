@@ -1,11 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback } from 'react';
 
 export const useLocalStorage = <T>(
   key: string,
   initialValue: T,
 ): [T, (value: T | ((prev: T) => T)) => void] => {
   const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === "undefined") {
+    if (typeof window === 'undefined') {
       return initialValue;
     }
     try {
@@ -20,15 +20,13 @@ export const useLocalStorage = <T>(
     (value: T | ((prev: T) => T)) => {
       try {
         const valueToStore =
-          typeof value === "function"
-            ? (value as (prev: T) => T)(storedValue)
-            : value;
+          typeof value === 'function' ? (value as (prev: T) => T)(storedValue) : value;
         setStoredValue(valueToStore);
-        if (typeof window !== "undefined") {
+        if (typeof window !== 'undefined') {
           window.localStorage.setItem(key, JSON.stringify(valueToStore));
         }
       } catch (error) {
-        console.error("Error saving to localStorage:", error);
+        console.error('Error saving to localStorage:', error);
       }
     },
     [key, storedValue],
