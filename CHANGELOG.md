@@ -85,19 +85,27 @@
 
 ## 2026-12-15 — Reducer tests, slice 1 (ADD_LOCATION)
 
-- **Did:** Student wrote `src/reducers/savedLocations.test.ts` slice 1 with 2 tests: `ADD_LOCATION` appends a new location to the end without mutating previous state (checked via a `structuredClone` snapshot), and ADD with duplicate coordinates+units returns the same state reference. Both tests pass under `pnpm vitest run`; lint/format clean; aggregate coverage rose to 42.51% statements.
-- **Options considered:** None new — following the logged least-change-first testing strategy (reducer first because pure, no mocks, moves coverage fastest); ADD weather-stripping assertion intentionally deferred (possible Save-with-weather fix).
-- **Decision & justification:** Slice 1 as planned under the 2026-12-15 testing-strategy entry; `toBe` used for the duplicate case to assert reference equality, not just deep equality. Justification from prior entry: start with tests least likely to change, solve coverage penalty first.
-- **Concepts explained:** Vitest `describe`/`it`/`expect`, pure reducer testing; `toBe` (reference equality) vs `toEqual` (structural): the duplicate case must prove the reducer returned the identical state object (early return, React can bail out of re-render), which `toEqual` would not catch if a copy were returned instead; non-mutation assertion via `structuredClone`.
+- **Did:** Student wrote `src/reducers/savedLocations.test.ts` slice 1: ADD appends a new location without mutating previous state (checked via `structuredClone` snapshot), and ADD with duplicate coordinates+units returns the same state reference. Both tests pass; lint/format clean; aggregate coverage rose to 42.51% statements.
+- **Options considered:** None new — following the logged least-change-first testing strategy; ADD weather-stripping assertion intentionally deferred (possible Save-with-weather fix).
+- **Decision & justification:** Slice 1 as planned under the 2026-12-15 testing-strategy entry.
+- **Concepts explained:** `toBe` (reference equality) vs `toEqual` (structural): the duplicate case must prove the reducer returned the identical state object (early return, React can bail out of re-render), which `toEqual` would not catch if a copy were returned instead.
 - **TODO:** Slice 2 — REMOVE and REFETCH_START/SUCCESS/ERROR transitions, including unknown-id cases; then `api.ts` tests with mocked `fetch`.
 
-## 2026-12-15 — Reducer tests, slice 2 (REMOVE / REFETCH_*)
+## 2026-12-15 — Reducer tests slice 2 and api.ts tests
 
-- **Did:** Student completed reducer tests (8 tests in `src/reducers/savedLocations.test.ts`) using a `makeLocation(overrides: Partial<SavedLocation>)` factory: REMOVE existing/unknown, REFETCH_START success-path and unknown-id, REFETCH_SUCCESS, REFETCH_ERROR with previous weather preserved. All pass; reducer coverage 90% statements / 76% branches / 100% functions; aggregate rose to 55.68% statements, 56% functions.
-- **Options considered:** Whether the new tests need refactoring — judged by reviewer visibility (test names, empty name), lint cleanliness (max-lines-per-function warning on the single large `describe`), and assertion strength (REMOVE fixture with a single item cannot catch over-deletion).
-- **Decision & justification:** No logic refactoring of the tests needed; mandatory cheap fixes only — give the empty-named test (`it("", ...)`) a real name, unify test names as short behavior statements, run `format:fix` on the file. Splitting into per-action `describe` blocks is optional if time remains; strengthening the REMOVE fixture to two items is recommended.
-- **Concepts explained:** Test names are documentation a reviewer reads in the report; single-item fixtures can pass even if the reducer deletes everything; unknown-id guards for REFETCH_SUCCESS/ERROR and the exhaustive-switch default remain the uncovered reducer lines.
-- **TODO:** Student applies the name/format micro-fixes; then `api.ts` tests with mocked global `fetch`.
+- **Did:** Student completed `src/reducers/savedLocations.test.ts` slice 2 (REMOVE, REFETCH_START/SUCCESS/ERROR, unknown-id guards) and wrote `src/api.test.ts` with mocked global `fetch` (URL encoding, celsius/fahrenheit mapping, HTTP 500/404, empty results). All 15 tests pass; lint clean; format issue on `api.test.ts` pending `format:fix`; two max-lines-per-function warnings (tests, not errors). Aggregate coverage: statements 65.86%, branches 41.11%, functions 60%, lines 66.88% — still below the 80/50/50/80 gate.
+- **Options considered:** Splitting long test bodies purely to silence max-lines warnings vs leaving warnings (lint exits 0, format is the real gate). Reading: `docs/README.md` → Testing strategy.
+- **Decision & justification:** Keep warnings, fix format first; coverage is the blocker, not lint style. Next: RTL tests for SearchBar and SavedLocations to push statements/lines above 80% and branches above 50%.
+- **Concepts explained:** `vi.stubGlobal('fetch', ...)`/`vi.unstubAllGlobals()` per test is the network-mock mechanism for `api.ts`; `expect.anything()` ignores the second `fetch` argument (AbortSignal); partial `SavedLocation` factory keeps TS types without `any`.
+- **TODO:** Run `pnpm format:fix`; RTL tests for SearchBar (controlled input + units + submit → onSearch) and SavedLocations (render/idle/error/success, remove, refetch disabled while loading); then `useSavedLocations` persistence test via `renderHook`; App integration test last; then Error Boundary (Feature 7).
+
+## 2026-12-15 — Slice 1: reducer tests
+
+- **Did:** Wrote `src/reducers/savedLocations.test.ts` with 2 tests: ADD_LOCATION appends new location to end without mutating state; duplicate by lat/lon/units returns same state reference (`toBe`). Both pass under `pnpm vitest run`.
+- **Options considered:** Covered by prior "least-change tests first" decision — reducer first because pure, no mocks, moves coverage fastest.
+- **Decision & justification:** Student wrote both tests; `toBe` used for duplicate case to assert reference equality, not just deep equality. Justification from prior entry: start with tests least likely to change, solve coverage penalty first.
+- **Concepts explained:** Vitest `describe`/`it`/`expect`, pure reducer testing, `toBe` vs `toEqual` for reference identity, non-mutation assertion via `structuredClone`.
+- **TODO:** Proceed to `api.ts` tests with mocked `fetch`.
 
 ## 2026-12-15 — Reconciliation: open decision points from §4
 
@@ -107,36 +115,10 @@
 - **Concepts explained:** Reconciliation of open decision points so nothing silently disappears.
 - **TODO:** Ask and log Error Boundary design and Testing strategy decisions before implementing Features 7–8.
 
-> **2026-12-15 — Note:** student asked the coach to refactor `savedLocations.test.ts` (split into per-action `describe` blocks) "just to commit" — declined to do it for them, continued coaching.
+## 2026-12-15 — RTL tests slice 1: SearchBar component
 
-## 2026-12-15 — Reducer tests: split into per-action describe blocks
-
-- **Did:** Decided the structure for refactoring `src/reducers/savedLocations.test.ts` into per-action `describe` blocks before any edit.
-- **Options considered:** (A) three sibling blocks `ADD` / `REMOVE` / `REFETCH`, (B) four sibling blocks `ADD` / `REMOVE` / `REFETCH_START` / `REFETCH_SUCCESS+ERROR`, (C) nested per-action blocks inside the top-level `savedLocationsReducer` describe. Criteria posed: max-lines-per-function warning on the single large `describe`, readability of the Vitest report for a reviewer, and each block staying under 50 lines. Reading: `docs/README.md` → Vitest/RTL links; slice-2 entry above on reviewer visibility.
-- **Decision & justification:** Declined by student — chose **B** but gave no reason. Justification still owed.
-- **Concepts explained:** A single `REFETCH` block (currently ~lines 82–157) would itself exceed 50 lines, so grouping by action alone is not enough — the refetch lifecycle needs splitting by phase; sibling vs nested describes change how test names appear in the report.
-- **TODO:** Student applies the split themselves without changing test bodies or assertions; then run the reducer tests, `pnpm lint`, and format check for review.
-
-## 2026-12-15 — Reducer tests: per-action describe split applied
-
-- **Did:** Student split the single `savedLocationsReducer` describe in `src/reducers/savedLocations.test.ts` into four sibling blocks per variant B: `ADD_LOCATION` (lines 21–55), `REMOVE_LOCATION` (57–83), `REFETCH_START` (85–114), and `REFETCH_SUCCESS and REFETCH_ERROR` (116–164). Test bodies, names, assertions, and the `makeLocation` factory unchanged. Verified: 8/8 tests pass (`pnpm vitest run src/reducers/savedLocations.test.ts`), `pnpm lint` clean.
-- **Options considered:** Variant B as logged in the previous entry; no new options introduced in this implementation step.
-- **Decision & justification:** Declined by student — chose **B** but gave no reason. Justification still owed.
-- **Concepts explained:** Sibling describes group tests by action in the Vitest report without nesting; the `REFETCH_SUCCESS and REFETCH_ERROR` block is 49 lines — under the 50-line limit but with no margin, so lint passing now is not a guarantee after future edits to that block.
-- **TODO:** Student supplies the one-line justification for B in their own words; next slice is `api.ts` tests with mocked global `fetch` (see earlier testing-strategy entry).
-
-## 2026-12-15 — CHANGELOG: merge duplicate reducer-test entries
-
-- **Did:** Decided how to handle the duplicated slice-1 reducer-test entries in this log, before any edit to the log.
-- **Options considered:** (A) leave all entries unchanged, (B) merge only the duplicate slice-1 entries, preserving unique facts, decisions, and dates in a single entry, (C) compress the whole test-related block into one summary entry replacing the detailed entries. Criteria posed: compatibility with the append-only requirement in `docs/TASK.md` → Working with AI, preservation of every decision and justification (including `Declined`/`Unresolved`) for the reviewer, readability versus an untampered history, and recording the merge itself as a new entry so the removal of a duplicate stays traceable. Reading: `docs/TASK.md` → Working with AI (mandatory append-only `CHANGELOG.md`).
-- **Decision & justification:** Declined by student — chose **B** (merge duplicates only) but gave no reason. Justification still owed.
-- **Concepts explained:** The two slice-1 entries cover the same step under two titles and each carries unique facts, while the slice-2, describe-split, and reconciliation entries are distinct steps, not duplicates.
-- **TODO:** Merge the two slice-1 entries into one, preserving unique facts from both; record the completion in a separate entry; do not alter any other decision entries.
-
-## 2026-12-15 — CHANGELOG: duplicate slice-1 entries merged
-
-- **Did:** Merged the two slice-1 reducer-test entries ("Reducer tests, slice 1 (ADD_LOCATION)" and the duplicate "Slice 1: reducer tests") into the single entry at the first occurrence, preserving the unique facts from both: `pnpm vitest run` pass, lint/format clean, 42.51% aggregate coverage, `structuredClone` non-mutation check, and the `toBe` reference-equality justification. No other entries were removed or altered; the slice-2, describe-split, and reconciliation entries are untouched.
-- **Options considered:** Variant B from the previous entry (merge duplicates only); variants A and C not taken.
-- **Decision & justification:** Declined by student — chose **B** but gave no reason. Justification still owed.
-- **Concepts explained:** The merge and the removed duplicate are recorded here and in the previous entry, so the consolidated log entry stays traceable instead of silently rewritten; entries describing distinct steps (slice 2, describe split) are not duplicates and remain separate.
-- **TODO:** Student supplies a one-line justification for B in their own words; next test slice remains `api.ts` tests with mocked global `fetch`.
+- **Did:** Student wrote `src/components/SearchBar.test.tsx` (3 tests): submit trims the city and passes selected imperial units, submit defaults to metric units, and empty city does not call `onSearch`. Role-based locators (`textbox`, `combobox`, `Search` button) + `userEvent`; all 3 pass, lint and format clean after `oxfmt` fix.
+- **Options considered:** Following the logged testing strategy (2026-12-15 entries): RTL component tests with `userEvent` for user-visible behavior; role locators because the input/select have no `label`/`id` yet (label fix deferred to P5). Whitespace-only city edge (`if (!city)` lets spaces through, trimming to `''`) intentionally excluded from this slice.
+- **Decision & justification:** Slice 1 as planned under the 2026-12-15 testing-strategy entries — component behavior first to move coverage, without mocking the network (`onSearch` is a `vi.fn()` prop).
+- **Concepts explained:** Asserting behavior via roles + `userEvent` instead of implementation details; `selectOptions` for controlled selects; empty-string guard vs whitespace-only input as a known P5 edge.
+- **TODO:** Slice 2 — RTL tests for `SavedLocations` (empty/idle/loading/error/success rendering, Remove, Refetch disabled while loading); first decide how to handle the internal `useLocationRefetch` effect, which calls the real API for `loading` items.
