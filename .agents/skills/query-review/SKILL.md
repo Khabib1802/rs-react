@@ -1,7 +1,7 @@
 ---
 name: query-review
 description: Review the student's server-state layer (query library setup, cache keys, TTL, invalidation, loading/error) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
