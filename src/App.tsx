@@ -1,20 +1,80 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
-export function App() {
+import { SearchBar } from './components/SearchBar';
+import { SavedLocations } from './components/SavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import type { SavedLocation } from './types';
+
+const generateId = () => {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+};
+
+const CurrentSearch = ({
+  searchState,
+  lastSearchData,
+  onSave,
+}: {
+  searchState: ReturnType<typeof useWeatherSearch>['searchState'];
+  lastSearchData: ReturnType<typeof useWeatherSearch>['lastSearchData'];
+  onSave: () => void;
+}) => {
+  if (searchState.status === 'loading') return <p>Loading…</p>;
+  if (searchState.status === 'error') return <p style={{ color: 'red' }}>{searchState.message}</p>;
+  if (searchState.status === 'success' && lastSearchData) {
+    return (
+      <div>
+        <p>City: {lastSearchData.geocoding.name || '—'}</p>
+        <p>
+          Temperature: {searchState.weather.temperature}°
+          {lastSearchData.units === 'metric' ? 'C' : 'F'}
+        </p>
+        <p>Weather code: {searchState.weather.weatherCode}</p>
+        <button onClick={onSave}>Save</button>
+      </div>
+    );
+  }
+  return <p>Enter a city and click Search</p>;
+};
+
+export const App = () => {
+  const { searchState, handleSearch, lastSearchData } = useWeatherSearch();
+  const [locations, dispatch] = useSavedLocations();
+
+  const handleSave = () => {
+    if (searchState.status !== 'success' || !lastSearchData) return;
+
+    const { city, units, geocoding } = lastSearchData;
+    const newLocation: SavedLocation = {
+      id: generateId(),
+      name: geocoding.name || city,
+      latitude: geocoding.latitude,
+      longitude: geocoding.longitude,
+      units,
+      status: 'idle',
+    };
+    dispatch({ type: 'ADD_LOCATION', location: newLocation });
+  };
+
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <header>
+        <SearchBar onSearch={handleSearch} />
+      </header>
+
+      <h1>Weather Dashboard</h1>
+
+      <section style={{ marginBottom: '2rem' }}>
+        <h2>Current search</h2>
+        <CurrentSearch
+          searchState={searchState}
+          lastSearchData={lastSearchData}
+          onSave={handleSave}
+        />
+      </section>
+
+      <section>
+        <h2>Saved locations</h2>
+        <SavedLocations locations={locations} dispatch={dispatch} />
+      </section>
     </main>
   );
-}
+};
