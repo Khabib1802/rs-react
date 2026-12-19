@@ -1,7 +1,7 @@
 ---
 name: state-review
 description: Review the student's global store and Context usage (store shape, selectors, mutations, persistence) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
