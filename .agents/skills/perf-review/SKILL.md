@@ -1,7 +1,7 @@
 ---
 name: perf-review
 description: Review the student's optimizations with evidence first — profiler data, re-render causes, memoization only where measured, keys, virtualization — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
