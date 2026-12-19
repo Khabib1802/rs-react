@@ -1,7 +1,7 @@
 ---
 name: hooks-review
 description: Review the student's use of advanced hooks (refs, layout effects, useId, imperative handles, concurrent features, custom hooks) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 

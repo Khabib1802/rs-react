@@ -1,7 +1,7 @@
 ---
 name: state-review
 description: Review the student's store for submissions and countries (shape, updates, selectors, testability) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 

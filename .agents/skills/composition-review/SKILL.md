@@ -1,7 +1,7 @@
 ---
 name: composition-review
 description: Review the student's component API design (compound vs props-driven, controlled vs uncontrolled, context, portals) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 

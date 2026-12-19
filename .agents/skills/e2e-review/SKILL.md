@@ -1,7 +1,7 @@
 ---
 name: e2e-review
 description: Review the student's Playwright E2E specs (form journeys, validation, uploads, locators) — findings only, no test code.
-argument-hint: [spec path]
+argument-hint: "[spec path]"
 disable-model-invocation: true
 ---
 

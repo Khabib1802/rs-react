@@ -1,7 +1,7 @@
 ---
 name: forms-review
 description: Review the student's two forms and shared schema (uncontrolled vs React Hook Form, validation, file upload) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
