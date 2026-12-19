@@ -1,7 +1,7 @@
 ---
 name: a11y-review
 description: Review keyboard, focus and ARIA behavior of the student's components (dialog, combobox, tabs, accordion) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
