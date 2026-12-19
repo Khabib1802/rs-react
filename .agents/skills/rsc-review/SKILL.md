@@ -1,7 +1,7 @@
 ---
 name: rsc-review
 description: Review the student's Next.js App Router code (server vs client components, SSG vs SSR, server actions, i18n, images) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
